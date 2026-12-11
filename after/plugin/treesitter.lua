@@ -1,38 +1,22 @@
-require 'nvim-treesitter.configs'.setup {
-    -- A list of parser names, or "all"
-    ensure_installed = { "c", "lua", "rust", "typescript", "javascript", "solidity", "nu" },
-
-    -- Install parsers synchronously (only applied to `ensure_installed`)
-    sync_install = false,
-
-    -- Automatically install missing parsers when entering buffer
-    -- Recommendation: set to false if you don't have `tree-sitter` CLI installed locally
-    auto_install = true,
-
-    incremental_selection = {
-        enable = true,
-        keymaps = {
-            node_incremental = '<c-k>',
-            scope_incremental = '<c-s>',
-            node_decremental = '<c-j>',
-        }
-    },
-
-    indent = {
-        enable = true
-    },
-
-    highlight = {
-        -- `false` will disable the whole extension
-        enable = true,
-
-        -- Setting this to true will run `:h syntax` and tree-sitter at the same time.
-        -- Set this to `true` if you depend on 'syntax' being enabled (like for indentation).
-        -- Using this option may slow down your editor, and you may see some duplicate highlights.
-        -- Instead of true it can also be a list of languages
-        additional_vim_regex_highlighting = false,
-    },
+-- nvim-treesitter `main` branch (Neovim 0.12+): it only installs parsers/queries;
+-- highlighting, folds and selection are built into Neovim.
+require 'nvim-treesitter'.install {
+    "astro", "bash", "c", "css", "csv", "devicetree", "diff", "dockerfile", "git_config", "git_rebase",
+    "gitcommit", "gitignore", "go", "gomod", "gosum", "hcl", "helm", "html", "ini", "javascript", "json",
+    "lua", "markdown", "markdown_inline", "nix", "nu", "pem", "python", "requirements", "rust", "solidity", "sql",
+    "ssh_config", "terraform", "toml", "tsx", "typescript", "vim", "vimdoc", "xml", "yaml",
 }
+
+vim.api.nvim_create_autocmd('FileType', {
+    callback = function(args)
+        if not pcall(vim.treesitter.start, args.buf) then return end
+        vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+    end,
+})
+
+-- Incremental selection: Neovim 0.12's built-in `an` (grow) / `in` (shrink)
+vim.keymap.set('x', '<c-k>', 'an', { remap = true })
+vim.keymap.set('x', '<c-j>', 'in', { remap = true })
 
 require 'treesitter-context'.setup {
     enable = true,
